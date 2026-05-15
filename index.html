@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Viral Agency — Capter l'Attention. Exploser les Marques.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --red: #FF2200;
+      --red-dim: #cc1a00;
+      --black: #080808;
+      --black2: #111111;
+      --black3: #191919;
+      --white: #f5f5f5;
+      --grey: #888;
+      --border: rgba(255,255,255,0.08);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── CURSOR ── */
+    #cursor {
+      position: fixed;
+      width: 12px; height: 12px;
+      background: var(--red);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform 0.15s ease, width 0.2s ease, height 0.2s ease;
+      transform: translate(-50%, -50%);
+    }
+    #cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 1px solid rgba(255,34,0,0.5);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transition: transform 0.35s ease, width 0.25s ease, height 0.25s ease, opacity 0.2s;
+      transform: translate(-50%, -50%);
+    }
+    body:hover #cursor-ring { opacity: 1; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 48px;
+      background: rgba(8,8,8,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      transition: padding 0.3s;
+    }
+    nav.scrolled { padding: 14px 48px; }
+
+    .nav-logo img {
+      height: 40px;
+      filter: brightness(1);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 36px;
+      list-style: none;
+    }
+    .nav-links a {
+      color: var(--grey);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--white); }
+
+    .nav-cta {
+      background: var(--red);
+      color: #fff;
+      border: none;
+      padding: 11px 24px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: none;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .nav-cta:hover { background: #ff3d1f; transform: translateY(-1px); }
+
+    /* ── SHADER BACKGROUND ── */
+    #hero-shader {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 50% 60%, rgba(255,34,0,0.12) 0%, transparent 65%);
+    }
+    #hero-shader canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 48px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #hero > *:not(#hero-shader) {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-bg-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(160px, 22vw, 320px);
+      color: rgba(255,255,255,0.02);
+      white-space: nowrap;
+      pointer-events: none;
+      user-select: none;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-tag {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 24px;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.2s forwards;
+    }
+
+    h1.hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(72px, 11vw, 160px);
+      line-height: 0.92;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      margin-bottom: 32px;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.4s forwards;
+    }
+    h1.hero-title span { color: var(--red); }
+
+    .hero-sub {
+      max-width: 540px;
+      font-size: 16px;
+      line-height: 1.7;
+      color: var(--grey);
+      margin-bottom: 48px;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.6s forwards;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      margin-bottom: 80px;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.8s forwards;
+    }
+
+    .btn-primary {
+      background: var(--red);
+      color: #fff;
+      text-decoration: none;
+      padding: 18px 40px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .btn-primary:hover { background: #ff3d1f; transform: translateY(-2px); }
+    .btn-primary svg { transition: transform 0.2s; }
+    .btn-primary:hover svg { transform: translateX(4px); }
+
+    .btn-ghost {
+      color: var(--white);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 2px;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .btn-ghost:hover { color: var(--red); border-color: var(--red); }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--border);
+      padding-top: 40px;
+      opacity: 0;
+      animation: fadeUp 0.9s 1s forwards;
+    }
+    .stat-item {
+      padding-right: 32px;
+      border-right: 1px solid var(--border);
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 64px;
+      color: var(--white);
+      line-height: 1;
+    }
+    .stat-num span { color: var(--red); }
+    .stat-label {
+      font-size: 12px;
+      color: var(--grey);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-top: 8px;
+    }
+    .stat-sub {
+      font-size: 11px;
+      color: rgba(255,255,255,0.3);
+      letter-spacing: 0.08em;
+      margin-top: 4px;
+    }
+
+    /* ── MARQUEE ── */
+    .marquee-wrap {
+      overflow: hidden;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--black2);
+      padding: 20px 0;
+    }
+    .marquee-track {
+      display: flex;
+      white-space: nowrap;
+      animation: marquee 20s linear infinite;
+    }
+    .marquee-item {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 18px;
+      letter-spacing: 0.15em;
+      padding: 0 40px;
+      color: var(--grey);
+      display: flex;
+      align-items: center;
+      gap: 40px;
+    }
+    .marquee-item::after {
+      content: '✦';
+      color: var(--red);
+      font-size: 12px;
+    }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* ── SECTIONS GENERAL ── */
+    section { padding: 120px 48px; }
+
+    .section-tag {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .section-tag::before {
+      content: '';
+      display: block;
+      width: 32px;
+      height: 2px;
+      background: var(--red);
+    }
+
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(48px, 7vw, 96px);
+      line-height: 0.95;
+      text-transform: uppercase;
+      letter-spacing: -0.01em;
+    }
+    .section-title span { color: var(--red); }
+
+    /* ── SERVICES ── */
+    #services {
+      background: var(--black2);
+    }
+    .services-header {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: end;
+      margin-bottom: 80px;
+    }
+    .services-desc {
+      color: #aaa;
+      font-size: 17px;
+      line-height: 1.75;
+      max-width: 420px;
+      align-self: end;
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+    }
+    .service-card {
+      background: var(--black2);
+      padding: 48px;
+      transition: background 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .service-card::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 0; height: 2px;
+      background: var(--red);
+      transition: width 0.4s ease;
+    }
+    .service-card:hover::before { width: 100%; }
+    .service-card:hover { background: #141414; }
+
+    .service-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 13px;
+      color: var(--red);
+      letter-spacing: 0.15em;
+      margin-bottom: 28px;
+    }
+    .service-icon {
+      font-size: 28px;
+      margin-bottom: 20px;
+      display: block;
+    }
+    .service-card h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 16px;
+    }
+    .service-card p {
+      color: #999;
+      font-size: 15px;
+      line-height: 1.8;
+      margin-bottom: 20px;
+    }
+    .service-tags {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--red);
+      text-transform: uppercase;
+    }
+
+    /* ── TEAM ── */
+    #team { background: var(--black); }
+    .team-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      margin-top: 64px;
+    }
+    .team-card {
+      background: var(--black3);
+      border: 1px solid var(--border);
+      padding: 48px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s;
+    }
+    .team-card:hover { border-color: rgba(255,34,0,0.3); }
+
+    .team-avatar {
+      width: 56px; height: 56px;
+      background: var(--red);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 32px;
+    }
+    .team-card h3 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 32px;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+    .team-role {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 20px;
+    }
+    .team-card p {
+      color: #999;
+      font-size: 15px;
+      line-height: 1.8;
+      margin-bottom: 28px;
+    }
+    .team-skills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .skill-tag {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--grey);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+    }
+
+    /* ── PRICING ── */
+    #pricing { background: var(--black2); }
+    .pricing-header {
+      margin-bottom: 64px;
+    }
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+    }
+    .pricing-card {
+      background: var(--black2);
+      padding: 48px 36px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: background 0.3s;
+    }
+    .pricing-card.featured {
+      background: var(--red);
+    }
+    .pricing-card:not(.featured):hover { background: #141414; }
+
+    .pricing-badge {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #fff;
+      background: rgba(255,255,255,0.2);
+      display: inline-block;
+      padding: 4px 10px;
+      margin-bottom: 32px;
+      align-self: flex-start;
+    }
+    .pricing-card:not(.featured) .pricing-badge {
+      color: var(--grey);
+      background: rgba(255,255,255,0.05);
+    }
+
+    .pricing-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22px;
+      letter-spacing: 0.1em;
+      margin-bottom: 8px;
+    }
+    .pricing-price {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 64px;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .pricing-price sup {
+      font-size: 28px;
+      vertical-align: super;
+    }
+    .pricing-tagline {
+      font-size: 13px;
+      color: rgba(255,255,255,0.5);
+      margin-bottom: 16px;
+      letter-spacing: 0.04em;
+    }
+    .pricing-period {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      color: rgba(255,255,255,0.5);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+    .pricing-ideal {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: rgba(255,255,255,0.35);
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+    .pricing-footer-note {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      color: rgba(255,255,255,0.25);
+      text-transform: uppercase;
+      text-align: center;
+      margin-top: 16px;
+    }
+    .pricing-divider {
+      height: 1px;
+      background: rgba(255,255,255,0.15);
+      margin-bottom: 28px;
+    }
+    .pricing-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+      margin-bottom: 36px;
+    }
+    .pricing-features li {
+      font-size: 13px;
+      color: rgba(255,255,255,0.8);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      line-height: 1.5;
+    }
+    .pricing-card:not(.featured) .pricing-features li { color: var(--grey); }
+    .pricing-features li::before {
+      content: '—';
+      color: rgba(255,255,255,0.4);
+      flex-shrink: 0;
+      font-size: 11px;
+      margin-top: 2px;
+    }
+    .pricing-card.featured .pricing-features li::before { color: rgba(255,255,255,0.6); }
+
+    .pricing-btn {
+      display: block;
+      text-align: center;
+      padding: 15px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: background 0.2s, color 0.2s;
+    }
+    .pricing-card:not(.featured) .pricing-btn {
+      border: 1px solid var(--border);
+      color: var(--white);
+      background: transparent;
+    }
+    .pricing-card:not(.featured) .pricing-btn:hover {
+      background: var(--red);
+      border-color: var(--red);
+    }
+    .pricing-card.featured .pricing-btn {
+      background: #fff;
+      color: var(--red);
+    }
+    .pricing-card.featured .pricing-btn:hover { background: rgba(255,255,255,0.9); }
+
+    /* ── CONTACT ── */
+    #contact {
+      background: var(--black);
+      min-height: 80vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .contact-inner {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 120px;
+      align-items: center;
+    }
+    .contact-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(60px, 9vw, 120px);
+      line-height: 0.92;
+      text-transform: uppercase;
+      letter-spacing: -0.01em;
+      margin-bottom: 40px;
+    }
+    .contact-title .strike {
+      color: var(--red);
+      position: relative;
+      display: inline-block;
+    }
+
+    .available-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid rgba(255,34,0,0.3);
+      padding: 10px 20px;
+      margin-bottom: 32px;
+    }
+    .available-dot {
+      width: 8px; height: 8px;
+      background: var(--red);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(0.8); }
+    }
+    .available-text {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--red);
+    }
+    .available-sub {
+      font-size: 11px;
+      color: rgba(255,255,255,0.3);
+      letter-spacing: 0.08em;
+      margin-bottom: 24px;
+      margin-top: -20px;
+    }
+
+    .contact-info { display: flex; flex-direction: column; gap: 20px; }
+    .contact-link {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 28px;
+      border: 1px solid var(--border);
+      text-decoration: none;
+      color: var(--white);
+      transition: border-color 0.3s, background 0.3s;
+      background: var(--black3);
+    }
+    .contact-link:hover {
+      border-color: rgba(255,34,0,0.4);
+      background: #141414;
+    }
+    .contact-link-icon {
+      width: 44px; height: 44px;
+      background: var(--red);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .contact-link-content { flex: 1; }
+    .contact-link-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--grey);
+      margin-bottom: 4px;
+    }
+    .contact-link-value {
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .contact-link-sub {
+      font-size: 11px;
+      color: rgba(255,255,255,0.3);
+      margin-top: 2px;
+      letter-spacing: 0.04em;
+    }
+    .contact-link-arrow {
+      color: var(--grey);
+      font-size: 18px;
+      transition: transform 0.2s, color 0.2s;
+    }
+    .contact-link:hover .contact-link-arrow { transform: translateX(4px); color: var(--red); }
+
+    .contact-cta {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      background: var(--red);
+      padding: 28px 40px;
+      text-decoration: none;
+      color: #fff;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 24px;
+      letter-spacing: 0.08em;
+      margin-top: 8px;
+      transition: background 0.2s;
+    }
+    .contact-cta:hover { background: #ff3d1f; }
+    .contact-cta svg { transition: transform 0.2s; }
+    .contact-cta:hover svg { transform: translateX(6px); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--black2);
+      border-top: 1px solid var(--border);
+      padding: 40px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .footer-logo img { height: 28px; }
+    .footer-copy {
+      font-size: 12px;
+      color: var(--grey);
+      letter-spacing: 0.05em;
+    }
+    .footer-links {
+      display: flex;
+      gap: 24px;
+    }
+    .footer-links a {
+      font-size: 12px;
+      color: var(--grey);
+      text-decoration: none;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .footer-links a:hover { color: var(--white); }
+
+    /* ── REVEAL ANIMATIONS ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1024px) {
+      nav { padding: 18px 24px; }
+      .nav-links { display: none; }
+      #hero { padding: 0 24px 60px; }
+      section { padding: 80px 24px; }
+      .services-header { grid-template-columns: 1fr; gap: 24px; }
+      .services-grid { grid-template-columns: 1fr; }
+      .team-grid { grid-template-columns: 1fr; }
+      .pricing-grid { grid-template-columns: 1fr 1fr; }
+      .contact-inner { grid-template-columns: 1fr; gap: 60px; }
+      .hero-stats { grid-template-columns: 1fr 1fr; gap: 32px; }
+      .stat-item { border-right: none; padding-right: 0; }
+      footer { flex-direction: column; gap: 20px; text-align: center; }
+    }
+
+    @media (max-width: 640px) {
+      .pricing-grid { grid-template-columns: 1fr; }
+      h1.hero-title { font-size: 14vw; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CURSOR -->
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- NAV -->
+  <nav id="nav">
+    <a href="#" class="nav-logo">
+      <img src="brand/logo viral agency (1).png" alt="Viral Agency" />
+    </a>
+    <ul class="nav-links">
+      <li><a href="#services">Services</a></li>
+      <li><a href="#team">Équipe</a></li>
+      <li><a href="#pricing">Tarifs</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <a href="#contact" class="nav-cta">Travailler avec nous →</a>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div id="hero-shader"></div>
+    <div class="hero-bg-text">VIRAL</div>
+    <div class="hero-tag">Agence de Marketing Digital · Valence, Espagne</div>
+    <h1 class="hero-title">
+      Capter<br />
+      <span>L'attention.</span>
+    </h1>
+    <p class="hero-sub">
+      L'agence créative qui transforme le scroll en chiffre d'affaires.<br />
+      Vidéo verticale, narration aiguisée, distribution algorithmique. Bâti à Valence, déployé en quatre langues, calibré pour exploser au-delà des frontières.
+    </p>
+    <div class="hero-actions">
+      <a href="#contact" class="btn-primary">
+        Prêt à devenir viral ?
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+      <a href="#services" class="btn-ghost">Voir nos services</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num"><span class="counter" data-target="450">0</span>K<span>+</span></div>
+        <div class="stat-label">Abonnés bâtis</div>
+        <div class="stat-sub">audience cumulée</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num"><span class="counter" data-target="4">0</span></div>
+        <div class="stat-label">Langues natives</div>
+        <div class="stat-sub">FR · EN · IT · ES</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num"><span class="counter" data-target="24">0</span>h</div>
+        <div class="stat-label">Réponse garantie</div>
+        <div class="stat-sub">ouvrées</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num"><span class="counter" data-target="100">0</span><span>%</span></div>
+        <div class="stat-label">Sans engagement</div>
+        <div class="stat-sub">résiliable à tout moment</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-wrap">
+    <div class="marquee-track">
+      <div class="marquee-item">TikTok</div>
+      <div class="marquee-item">Instagram</div>
+      <div class="marquee-item">YouTube Shorts</div>
+      <div class="marquee-item">Facebook</div>
+      <div class="marquee-item">Contenu Viral</div>
+      <div class="marquee-item">Stratégie Digital</div>
+      <div class="marquee-item">Growth Marketing</div>
+      <div class="marquee-item">Brand Identity</div>
+      <div class="marquee-item">TikTok</div>
+      <div class="marquee-item">Instagram</div>
+      <div class="marquee-item">YouTube Shorts</div>
+      <div class="marquee-item">Facebook</div>
+      <div class="marquee-item">Contenu Viral</div>
+      <div class="marquee-item">Stratégie Digital</div>
+      <div class="marquee-item">Growth Marketing</div>
+      <div class="marquee-item">Brand Identity</div>
+    </div>
+  </div>
+
+  <!-- SERVICES -->
+  <section id="services">
+    <div class="services-header">
+      <div>
+        <div class="section-tag reveal">Ce qu'on fait</div>
+        <h2 class="section-title reveal reveal-delay-1">
+          On ne fait pas<br />du contenu —<br /><span>on fait exploser</span><br />des marques.
+        </h2>
+      </div>
+      <p class="services-desc reveal reveal-delay-2">
+        Agence créative dédiée à la performance. Vidéos verticales, narration qui retient, stratégie qui convertit. Notre mission : transformer chaque vue en client.<br /><br />
+        Le scroll est notre terrain de jeu. La conversion, notre métier.
+      </p>
+    </div>
+
+    <div class="services-grid">
+      <div class="service-card reveal">
+        <div class="service-num">01 / 04</div>
+        <span class="service-icon">▶</span>
+        <h3>Vidéos qui claquent</h3>
+        <p>Production cinéma calibrée pour exploser sur les feeds. Hook en 1 seconde, rétention au seuil maximum.</p>
+        <div class="service-tags">TIKTOK · REELS · SHORTS</div>
+      </div>
+      <div class="service-card reveal reveal-delay-1">
+        <div class="service-num">02 / 04</div>
+        <span class="service-icon">⚡</span>
+        <h3>Algorithmes décodés</h3>
+        <p>On sait ce que les plateformes poussent — et ce qu'elles enterrent. Ta portée n'est plus une loterie, c'est une équation qu'on résout chaque jour.</p>
+        <div class="service-tags">STRATÉGIE · DATA · TIMING</div>
+      </div>
+      <div class="service-card reveal reveal-delay-2">
+        <div class="service-num">03 / 04</div>
+        <span class="service-icon">🌍</span>
+        <h3>Quatre langues, zéro limite</h3>
+        <p>FR · EN · IT · ES. On parle à ton marché local, mais on déploie à l'échelle européenne. Ton audience n'a plus de frontières, ton ROI non plus.</p>
+        <div class="service-tags">INTERNATIONAL · NATIF</div>
+      </div>
+      <div class="service-card reveal reveal-delay-3">
+        <div class="service-num">04 / 04</div>
+        <span class="service-icon">📍</span>
+        <h3>Ancrés à Valence</h3>
+        <p>Studio basé dans une capitale créative européenne. Vision internationale, exécution sur-mesure. La rigueur du Nord, l'énergie du Sud.</p>
+        <div class="service-tags">VALENCIA · ESPAÑA · EU</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEAM -->
+  <section id="team">
+    <div class="section-tag reveal">L'équipe</div>
+    <h2 class="section-title reveal reveal-delay-1">Les architectes<br />de votre <span>croissance.</span></h2>
+
+    <div class="team-grid">
+      <div class="team-card reveal reveal-delay-2">
+        <div class="team-avatar">L</div>
+        <h3>Lukas Uchiwa</h3>
+        <div class="team-role">Créateur · Stratège</div>
+        <p>450K+ abonnés, Lukas a passé des années à décoder ce qui fait scroller — et ce qui fait passer commande.</p>
+        <div class="team-skills">
+          <span class="skill-tag">Stratégie virale</span>
+          <span class="skill-tag">Narration</span>
+          <span class="skill-tag">TikTok native</span>
+        </div>
+      </div>
+      <div class="team-card reveal reveal-delay-3">
+        <div class="team-avatar">V</div>
+        <h3>Valentin Guichard</h3>
+        <div class="team-role">Directeur · Producteur</div>
+        <p>L'œil qui transforme un produit en désir. Cadrage millimétré, lumière qui accroche, montage qui ne laisse aucune chance au pouce de scroller.</p>
+        <div class="team-skills">
+          <span class="skill-tag">Direction artistique</span>
+          <span class="skill-tag">Montage</span>
+          <span class="skill-tag">Motion design</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="pricing">
+    <div class="pricing-header">
+      <div class="section-tag reveal">Tarifs</div>
+      <h2 class="section-title reveal reveal-delay-1">
+        Choisis ton arme.<br /><span>Explose tes chiffres.</span>
+      </h2>
+      <p class="reveal reveal-delay-2" style="color:#aaa;font-size:16px;line-height:1.7;max-width:600px;margin-top:24px;">
+        Quatre formules pensées pour chaque étape de ta croissance — du test de marché à la domination totale.
+      </p>
+    </div>
+
+    <div class="pricing-grid">
+      <!-- Découverte -->
+      <div class="pricing-card reveal">
+        <div class="pricing-badge">01 / 04</div>
+        <div class="pricing-name">Découverte</div>
+        <div class="pricing-tagline">Teste sans risque</div>
+        <div class="pricing-price"><sup>€</sup>99</div>
+        <div class="pricing-period">UNE SEULE FOIS</div>
+        <div class="pricing-ideal">IDÉAL · Première vidéo virale</div>
+        <div class="pricing-divider"></div>
+        <ul class="pricing-features">
+          <li>1 vidéo TikTok / Reel signature</li>
+          <li>Tournage + montage pro</li>
+          <li>Musiques tendance, sous-titres & FX</li>
+          <li>Livrée en 5 jours, garantie</li>
+          <li>Limitée à 1 achat par client</li>
+        </ul>
+        <a href="#contact" class="pricing-btn">Commencer →</a>
+        <div class="pricing-footer-note">SANS ENGAGEMENT · RÉSILIATION À TOUT MOMENT</div>
+      </div>
+
+      <!-- Essentiel -->
+      <div class="pricing-card reveal reveal-delay-1">
+        <div class="pricing-badge">02 / 04</div>
+        <div class="pricing-name">Essentiel</div>
+        <div class="pricing-tagline">Installe ta présence</div>
+        <div class="pricing-price"><sup>€</sup>197</div>
+        <div class="pricing-period">PAR MOIS</div>
+        <div class="pricing-ideal">IDÉAL · Marques émergentes</div>
+        <div class="pricing-divider"></div>
+        <ul class="pricing-features">
+          <li>1 vidéo TikTok / Reel par mois</li>
+          <li>Tournage + montage pro</li>
+          <li>Stratégie de contenu sur mesure</li>
+          <li>Suivi & ajustements mensuels</li>
+          <li>Reporting de performance</li>
+        </ul>
+        <a href="#contact" class="pricing-btn">Commencer →</a>
+        <div class="pricing-footer-note">SANS ENGAGEMENT · RÉSILIATION À TOUT MOMENT</div>
+      </div>
+
+      <!-- Standard (Featured) -->
+      <div class="pricing-card featured reveal reveal-delay-2">
+        <div class="pricing-badge">POPULAIRE</div>
+        <div class="pricing-name">Standard</div>
+        <div class="pricing-tagline">Accélère ta croissance</div>
+        <div class="pricing-price"><sup>€</sup>497</div>
+        <div class="pricing-period">PAR MOIS</div>
+        <div class="pricing-ideal">IDÉAL · Croissance accélérée</div>
+        <div class="pricing-divider"></div>
+        <ul class="pricing-features">
+          <li>3 vidéos TikTok / Reels par mois</li>
+          <li>Stories hebdomadaires premium</li>
+          <li>Stratégie éditoriale sur mesure</li>
+          <li>Gestion TikTok + Instagram</li>
+          <li>Rapport mensuel KPI détaillé</li>
+        </ul>
+        <a href="#contact" class="pricing-btn">Commencer →</a>
+        <div class="pricing-footer-note">SANS ENGAGEMENT · RÉSILIATION À TOUT MOMENT</div>
+      </div>
+
+      <!-- Premium -->
+      <div class="pricing-card reveal reveal-delay-3">
+        <div class="pricing-badge">04 / 04</div>
+        <div class="pricing-name">Premium</div>
+        <div class="pricing-tagline">Deviens la référence</div>
+        <div class="pricing-price"><sup>€</sup>997</div>
+        <div class="pricing-period">PAR MOIS</div>
+        <div class="pricing-ideal">IDÉAL · Leaders ambitieux</div>
+        <div class="pricing-divider"></div>
+        <ul class="pricing-features">
+          <li>6 vidéos TikTok / Reels par mois</li>
+          <li>Gestion 360° TikTok + Instagram</li>
+          <li>Multilingue FR · EN · IT · ES</li>
+          <li>Direction artistique de marque</li>
+          <li>Stratégie avancée + reporting</li>
+        </ul>
+        <a href="#contact" class="pricing-btn">Commencer →</a>
+        <div class="pricing-footer-note">SANS ENGAGEMENT · RÉSILIATION À TOUT MOMENT</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="contact-inner">
+      <div>
+        <div class="available-badge reveal">
+          <div class="available-dot"></div>
+          <span class="available-text">Disponibles pour de nouveaux projets</span>
+        </div>
+        <div class="available-sub reveal">Réponse sous 24h ouvrées · Devis gratuit · Sans engagement</div>
+        <h2 class="contact-title reveal reveal-delay-1">
+          Parlons-en<br /><span class="strike">Maintenant.</span>
+        </h2>
+        <p class="reveal reveal-delay-2" style="color: var(--grey); font-size: 15px; line-height: 1.75; max-width: 480px;">
+          On lit chaque message. On répond à chacun. Sous 24 heures.<br />
+          Que tu veuilles tester une vidéo ou bâtir une stratégie internationale — écris-nous, on prend le temps qu'il faut.
+        </p>
+      </div>
+
+      <div class="contact-info">
+        <a href="mailto:viral.agency71@gmail.com" class="contact-link reveal reveal-delay-1">
+          <div class="contact-link-icon">@</div>
+          <div class="contact-link-content">
+            <div class="contact-link-label">01/02 · Email</div>
+            <div class="contact-link-value">viral.agency71@gmail.com</div>
+            <div class="contact-link-sub">Réponse sous 24h</div>
+          </div>
+          <div class="contact-link-arrow">→</div>
+        </a>
+        <a href="https://wa.me/34641896044" class="contact-link reveal reveal-delay-2">
+          <div class="contact-link-icon">+</div>
+          <div class="contact-link-content">
+            <div class="contact-link-label">02/02 · WhatsApp</div>
+            <div class="contact-link-value">+34 641 896 044</div>
+            <div class="contact-link-sub">Réponse sous 24h</div>
+          </div>
+          <div class="contact-link-arrow">→</div>
+        </a>
+        <a href="mailto:viral.agency71@gmail.com" class="contact-cta reveal reveal-delay-3">
+          Écris-nous · On répond, toujours.
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">
+      <img src="brand/logo viral agency (1).png" alt="Viral Agency" />
+    </div>
+    <p class="footer-copy">© 2026 VIRAL AGENCY · TOUS DROITS RÉSERVÉS · VALENCE · ESPAGNE · INTERNATIONAL</p>
+    <div class="footer-links">
+      <a href="#services">FR · EN · IT · ES</a>
+      <a href="#pricing">Tarifs</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </footer>
+
+  <script>
+    // ── HERO RING ANIMATION (Canvas 2D) ──
+    // Inspired by the ShaderAnimation component: concentric rings pulsing outward,
+    // remapped to brand colors #FF2200 red on black.
+    (function () {
+      var container = document.getElementById('hero-shader');
+      var canvas = document.createElement('canvas');
+      var ctx = canvas.getContext('2d');
+      canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;';
+      container.appendChild(canvas);
+
+      var W, H, cx, cy, maxR;
+      function resize() {
+        W = canvas.width  = container.offsetWidth  * (window.devicePixelRatio || 1);
+        H = canvas.height = container.offsetHeight * (window.devicePixelRatio || 1);
+        canvas.style.width  = container.offsetWidth  + 'px';
+        canvas.style.height = container.offsetHeight + 'px';
+        cx = W * 0.5;
+        cy = H * 0.48;
+        maxR = Math.sqrt(W * W + H * H) * 0.55;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      // 7 ring layers cycling with offset phases — mimics the shader's 5-layer loop
+      var RINGS = 7;
+      var SPEED = 0.00055; // fraction of maxR per frame
+      var t = 0;
+
+      function drawRing(r, alpha, lw) {
+        if (r < 0 || alpha <= 0) return;
+        // Outer soft glow pass
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255,34,0,' + (alpha * 0.25) + ')';
+        ctx.lineWidth = lw * 6;
+        ctx.stroke();
+        // Crisp ring
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255,34,0,' + alpha + ')';
+        ctx.lineWidth = lw;
+        ctx.stroke();
+      }
+
+      function animate() {
+        requestAnimationFrame(animate);
+        t += 1;
+
+        ctx.clearRect(0, 0, W, H);
+
+        // Radial fade: bright at centre, dark at edges (matches shader mask-image)
+        var grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, maxR);
+        grad.addColorStop(0,   'rgba(8,8,8,0)');
+        grad.addColorStop(0.7, 'rgba(8,8,8,0)');
+        grad.addColorStop(1,   'rgba(8,8,8,0.92)');
+
+        for (var i = 0; i < RINGS; i++) {
+          // Each ring has a different initial phase so they're evenly spread
+          var phase = ((t * SPEED + i / RINGS) % 1);
+          var r     = phase * maxR;
+          var alpha = Math.pow(1 - phase, 1.6) * 0.75;   // fade as ring expands
+          var lw    = (1 - phase) * 2 + 0.5;
+          drawRing(r, alpha, lw);
+        }
+
+        // Vignette mask to kill ring edges (matches radial-gradient CSS on container)
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      animate();
+    })();
+  </script>
+
+  <script>
+    // Cursor
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursor-ring');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+    function animateCursor() {
+      cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+      rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+      ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+      requestAnimationFrame(animateCursor);
+    }
+    animateCursor();
+    document.querySelectorAll('a, button').forEach(el => {
+      el.addEventListener('mouseenter', () => { cursor.style.transform = 'translate(-50%,-50%) scale(2.5)'; ring.style.transform = 'translate(-50%,-50%) scale(1.4)'; });
+      el.addEventListener('mouseleave', () => { cursor.style.transform = 'translate(-50%,-50%) scale(1)'; ring.style.transform = 'translate(-50%,-50%) scale(1)'; });
+    });
+
+    // Nav scroll
+    window.addEventListener('scroll', () => {
+      document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 60);
+    });
+
+    // Reveal on scroll
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    reveals.forEach(el => observer.observe(el));
+
+    // Animated counters
+    function animateCounter(el) {
+      const target = parseInt(el.dataset.target);
+      const dur = 1800;
+      const start = performance.now();
+      function step(now) {
+        const p = Math.min((now - start) / dur, 1);
+        const ease = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.floor(ease * target);
+        if (p < 1) requestAnimationFrame(step);
+        else el.textContent = target;
+      }
+      requestAnimationFrame(step);
+    }
+    const counterObserver = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { animateCounter(e.target); counterObserver.unobserve(e.target); } });
+    }, { threshold: 0.5 });
+    document.querySelectorAll('.counter').forEach(el => counterObserver.observe(el));
+  </script>
+</body>
+</html>
